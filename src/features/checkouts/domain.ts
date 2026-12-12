@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+/** Rate limit on uploads (storage costs money). Only 3 a week count anyway. */
+export const MAX_CHECKOUTS_PER_DAY = 10;
 export const MAX_PROOF_BYTES = 10 * 1024 * 1024;
 export const PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic'];
 

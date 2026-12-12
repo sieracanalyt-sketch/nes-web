@@ -139,13 +139,46 @@ revoke execute on function public.current_week_for(uuid) from public, anon;
 -- Stamp week and clear server-only fields on new check-outs.
 create or replace function public.checkouts_before_insert() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  v_joined int;
+  v_starts date;
+  v_prev int;
+  v_week_start timestamptz;
 begin
   new.week := public.current_week_for(new.member_id);
   if new.week is null then
     raise exception 'member has no Núcleo yet';
   end if;
-  new.counts_double := false;
   new.created_at := now();
+  new.counts_double := false;
+
+  -- Comeback counts double (mirror of features/scoring/domain.ts qualifiesForComeback):
+  -- missed last week (under 3, no wildcard), first counting check-out of this week,
+  -- within 48 h of Monday 00:00 Madrid, max 2 per cohort.
+  if not new.minimal and new.week >= 2 then
+    select m.joined_week, c.starts_on into v_joined, v_starts
+    from public.members m
+    join public.nucleos n on n.id = m.nucleo_id
+    join public.cohorts c on c.id = n.cohort_id
+    where m.id = new.member_id;
+
+    select least(3, coalesce(sum(case when x.counts_double then 2 else 1 end), 0))
+      into v_prev
+      from public.checkouts x
+      where x.member_id = new.member_id and x.week = new.week - 1 and not x.minimal;
+
+    v_week_start := ((v_starts + (new.week - 1) * 7)::timestamp at time zone 'Europe/Madrid');
+
+    if new.week - 1 >= v_joined
+       and v_prev < 3
+       and not exists (select 1 from public.wildcards_used w where w.member_id = new.member_id and w.week = new.week - 1)
+       and not exists (select 1 from public.checkouts x where x.member_id = new.member_id and x.week = new.week and not x.minimal)
+       and (select count(*) from public.checkouts x where x.member_id = new.member_id and x.counts_double) < 2
+       and now() - v_week_start <= interval '48 hours'
+    then
+      new.counts_double := true;
+    end if;
+  end if;
   return new;
 end $$;
 

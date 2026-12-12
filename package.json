@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:smoke": "playwright test --grep @smoke",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run e2e:smoke"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

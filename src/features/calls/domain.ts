@@ -1,4 +1,4 @@
-import type { Week6Call } from '@/features/onboarding/domain';
+import type { Week6Call } from '@/features/onboarding';
 
 export type CallKind = 'kickoff' | 'big' | 'normal' | 'demo';
 export type ProgramWeek = { week: number; kind: CallKind; name: string; summary: string; scriptId: string };

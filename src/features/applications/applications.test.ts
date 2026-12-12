@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ApplicationInput, suggestEmail } from './domain';
+import { ApplicationInput } from './domain';
+import { suggestEmail } from '@/shared/email';
 
 describe('application form', () => {
   it('suggests a fix for email typos', () => {
