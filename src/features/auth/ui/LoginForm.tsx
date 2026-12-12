@@ -8,7 +8,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(sendMagicLink, null);
   const [email, setEmail] = useState('');
   const hint = suggestEmail(email);
-  if (state?.ok) return <Success>Te he mandado un enlace a {state.data}. Ábrelo desde este móvil u ordenador.</Success>;
+  if (state?.ok) return <Success>Te he mandado un enlace a {state.data}. Caduca en 1 hora. Si no lo ves, mira en spam.</Success>;
   return (
     <form action={action} className="space-y-3">
       <div>

@@ -25,7 +25,7 @@ export async function createCheckout(_prev: Result<{ double: boolean }> | null, 
 
   const mc = await loadMemberContext();
   if (!mc) return fail('Inicia sesión y espera a que te asigne Núcleo.');
-  if (mc.week < 1) return fail('La temporada todavía no ha empezado.');
+  if (mc.week < 1) return fail('La cohorte todavía no ha empezado.');
   if ((await countRecentCheckouts(mc.member.id)) >= MAX_CHECKOUTS_PER_DAY) {
     return fail(`Máximo ${MAX_CHECKOUTS_PER_DAY} check-outs en 24 h. Sube el siguiente mañana.`);
   }

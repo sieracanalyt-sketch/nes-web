@@ -7,6 +7,8 @@ export async function saveOnboarding(userId: string, exists: boolean, o: Onboard
   const supabase = await createClient();
   const row = {
     display_name: o.displayName,
+    phone: o.phone,
+    exam_dates: o.examDates || null,
     slot_votes: o.slots,
     talks_to_customers: o.talksToCustomers,
     has_something_to_show: o.hasSomethingToShow,

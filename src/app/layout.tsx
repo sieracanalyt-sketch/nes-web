@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/shared/brand';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'NES · No Emprendas Solo',
+  title: PRODUCT_TAGLINE ? `${PRODUCT_NAME} · ${PRODUCT_TAGLINE}` : PRODUCT_NAME,
   description: 'Núcleos de 6 personas que construyen su proyecto juntas durante 8 semanas.',
 };
 

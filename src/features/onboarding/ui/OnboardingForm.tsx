@@ -23,6 +23,8 @@ function YesNo({ id, label, value, onChange }: { id: string; label: string; valu
 
 export function OnboardingForm({ defaultName }: { defaultName: string }) {
   const [displayName, setName] = useState(defaultName);
+  const [phone, setPhone] = useState('');
+  const [examDates, setExamDates] = useState('');
   const [slots, setSlots] = useState<string[]>([]);
   const [talks, setTalks] = useState<YN>('');
   const [show, setShow] = useState<YN>('');
@@ -30,7 +32,7 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
   const [fear, setFear] = useState('');
   const [consentChat, setConsentChat] = useState(false);
   const [consentRec, setConsentRec] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field?: string; message: string } | null>(null);
   const [pending, start] = useTransition();
 
   const toggle = (s: string) => setSlots(slots.includes(s) ? slots.filter((x) => x !== s) : [...slots, s]);
@@ -44,6 +46,8 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
         start(async () => {
           const r = await submitOnboarding({
             displayName,
+            phone,
+            examDates,
             slots,
             talksToCustomers: talks,
             hasSomethingToShow: show,
@@ -52,14 +56,24 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
             consentChatAnalysis: consentChat,
             consentCallRecording: consentRec,
           });
-          if (r && !r.ok) setError(r.error.message);
+          if (r && !r.ok) setError(r.error);
         });
       }}
     >
-      <Card title="Cómo te llamo">
-        <Label htmlFor="displayName">Nombre que verá tu Núcleo</Label>
-        <input id="displayName" maxLength={80} value={displayName} onChange={(e) => setName(e.target.value)} className={inputClass} />
-        <CharCount value={displayName} max={80} />
+      <Card title="Cómo te llamo y dónde te escribo">
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="displayName">Nombre que verá tu Núcleo</Label>
+            <input id="displayName" maxLength={80} value={displayName} onChange={(e) => setName(e.target.value)} className={inputClass} />
+            <CharCount value={displayName} max={80} />
+          </div>
+          <div>
+            <Label htmlFor="phone">Tu WhatsApp</Label>
+            <input id="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="600 11 22 33" className={inputClass} />
+            <FieldError message={error?.field === 'phone' ? error.message : undefined} />
+            <p className="mt-1 text-xs text-ink-3">Solo lo veo yo, para meterte en el grupo de tu Núcleo. Si no es de España, ponlo con el prefijo (+52…).</p>
+          </div>
+        </div>
       </Card>
 
       <Card title="Hueco fijo para la llamada semanal" subtitle="Marca todos los que te vayan siempre. Fijo la llamada antes de empezar: nunca se organiza en el chat.">
@@ -89,6 +103,12 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
         </div>
       </Card>
 
+      <Card title="Exámenes o viajes" subtitle="Opcional. Así sé cuándo vas a necesitar un comodín.">
+        <Label htmlFor="examDates">Fechas en estas 8 semanas en las que vas a ir justo</Label>
+        <input id="examDates" maxLength={280} value={examDates} onChange={(e) => setExamDates(e.target.value)} placeholder="Exámenes del 18 al 29 de enero" className={inputClass} />
+        <CharCount value={examDates} max={280} />
+      </Card>
+
       <Card title="Permisos (opcionales)" subtitle="Puedes cambiarlos escribiéndome. Nada de esto es obligatorio para entrar.">
         <label className="flex items-start gap-2 text-sm text-ink-2">
           <input type="checkbox" checked={consentChat} onChange={(e) => setConsentChat(e.target.checked)} className="mt-1" />
@@ -102,7 +122,7 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
         </label>
       </Card>
 
-      <FieldError message={error ?? undefined} />
+      <FieldError message={error && error.field !== 'phone' ? error.message : undefined} />
       <Button type="submit" pending={pending} className="w-full sm:w-auto">Guardar y entrar</Button>
     </form>
   );

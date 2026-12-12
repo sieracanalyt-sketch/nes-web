@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PRODUCT_NAME } from '@/shared/brand';
 
 const LINKS = [
   { href: '/semana', label: 'Mi semana' },
@@ -10,7 +11,7 @@ export function TopNav({ name, isAdmin }: { name: string; isAdmin: boolean }) {
   return (
     <header className="sticky top-0 z-20 h-14 border-b border-line bg-panel/80 backdrop-blur">
       <div className="mx-auto flex h-full max-w-4xl items-center gap-6 px-4">
-        <Link href="/semana" className="text-sm font-semibold tracking-tight text-ink">NES</Link>
+        <Link href="/semana" className="text-sm font-semibold tracking-tight text-ink">{PRODUCT_NAME}</Link>
         <nav className="hidden gap-5 text-sm sm:flex">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="text-ink-2 transition-colors hover:text-ink">{l.label}</Link>

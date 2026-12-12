@@ -9,10 +9,10 @@ import { insertWildcard, listWildcards } from './repo';
 export async function spendWildcard(): Promise<Result<null>> {
   const mc = await loadMemberContext();
   if (!mc) return fail('Inicia sesión primero.');
-  if (mc.week < 1) return fail('La temporada todavía no ha empezado.');
+  if (mc.week < 1) return fail('La cohorte todavía no ha empezado.');
   const used = await listWildcards([mc.member.id]);
   if (used.some((w) => w.week === mc.week)) return fail('Ya usaste un comodín esta semana.');
-  if (used.length >= MAX_WILDCARDS) return fail('Ya has usado tus 2 comodines de la temporada.');
+  if (used.length >= MAX_WILDCARDS) return fail('Ya has usado tus 2 comodines de la cohorte.');
   try {
     await insertWildcard(mc.member.id, mc.week);
   } catch {

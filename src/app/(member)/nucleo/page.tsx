@@ -1,6 +1,7 @@
 import { WEEK6_NAMES } from '@/features/calls';
 import { CheckoutList, listCheckouts, proofLinks } from '@/features/checkouts';
 import { getCohortContext, nextCall, weekOf, weekStart } from '@/features/cohort';
+import { listGoals, NucleoGoals } from '@/features/goals';
 import { listNucleoMembers } from '@/features/members';
 import { activePairFor, hoursLeftToReact, listPairs, listReactions, PairCard, pairWeekCounts, shouldNudge, type PairView } from '@/features/pairs';
 import { listWildcards, MAX_WILDCARDS, memberWeekCount, NucleoBar, nucleoWeek, weekDone, weeklyStreak, WildcardCard } from '@/features/scoring';
@@ -20,7 +21,12 @@ export default async function NucleoPage() {
 
   const members = await listNucleoMembers(member.nucleo_id);
   const ids = members.map((m) => m.id);
-  const [checkouts, wildcards, pairs] = await Promise.all([listCheckouts(ids), listWildcards(ids), listPairs(member.nucleo_id)]);
+  const [checkouts, wildcards, pairs, goals] = await Promise.all([
+    listCheckouts(ids),
+    listWildcards(ids),
+    listPairs(member.nucleo_id),
+    listGoals(ids, [week, week - 1]),
+  ]);
   const thisWeek = nucleoWeek(members, checkouts, wildcards, week);
   const lastWeek = week > 1 ? nucleoWeek(members, checkouts, wildcards, week - 1).total : null;
 
@@ -68,6 +74,7 @@ export default async function NucleoPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           <NucleoBar {...thisWeek} lastWeekTotal={lastWeek} />
+          <NucleoGoals members={members} goals={goals} week={week} />
           <Card title="Pruebas del Núcleo esta semana">
             <CheckoutList items={weekCheckouts.map((c) => ({ ...c, did: `${names[c.member_id] ?? ''}: ${c.did}` }))} links={links} reactions={reactionText} />
           </Card>
@@ -78,11 +85,18 @@ export default async function NucleoPage() {
             <p className="text-sm capitalize text-ink">{callFmt.format(call)}</p>
             <p className="mt-1 text-xs text-ink-3">Siempre el mismo hueco. Se hace con quien venga.</p>
             {ctx.nucleo.week6_call && <p className="mt-2 text-xs text-ink-2">Semana 6: {WEEK6_NAMES[ctx.nucleo.week6_call]}</p>}
-            {ctx.nucleo.meet_url && (
-              <a href={ctx.nucleo.meet_url} target="_blank" rel="noreferrer noopener" className="mt-3 inline-flex rounded-md border border-line px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-white/20 hover:text-ink">
-                Abrir Meet
-              </a>
-            )}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ctx.nucleo.meet_url && (
+                <a href={ctx.nucleo.meet_url} target="_blank" rel="noreferrer noopener" className="inline-flex rounded-md border border-line px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-white/20 hover:text-ink">
+                  Abrir Meet
+                </a>
+              )}
+              {ctx.nucleo.whatsapp_url && (
+                <a href={ctx.nucleo.whatsapp_url} target="_blank" rel="noreferrer noopener" className="inline-flex rounded-md border border-line px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-white/20 hover:text-ink">
+                  Grupo de WhatsApp
+                </a>
+              )}
+            </div>
           </Card>
           <WildcardCard left={MAX_WILDCARDS - mine.length} usedThisWeek={mine.some((w) => w.week === week)} streak={streak} />
         </div>

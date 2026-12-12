@@ -1,0 +1,10 @@
+<!-- Paste into Supabase → Authentication → Emails → "Confirm sign up". Subject: Confirma tu email y entra -->
+<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#111">
+  <p style="font-size:16px;margin:0 0 16px">Hola,</p>
+  <p style="font-size:16px;margin:0 0 24px">Pulsa el botón para confirmar tu email y entrar en NES. Dentro verás tu siguiente paso.</p>
+  <p style="margin:0 0 24px">
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+       style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 18px;border-radius:6px;font-weight:600">Confirmar y entrar</a>
+  </p>
+  <p style="font-size:13px;color:#666;margin:0">El enlace sirve una vez y caduca en 1 hora. Si caduca, pide otro en la página de entrar.</p>
+</div>
