@@ -1,0 +1,10 @@
+<!-- Paste into Supabase → Authentication → Emails → "Magic link or OTP". Subject: Tu enlace para entrar -->
+<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#111">
+  <p style="font-size:16px;margin:0 0 16px">Hola,</p>
+  <p style="font-size:16px;margin:0 0 24px">Pulsa el botón para entrar en NES. El enlace sirve una vez y caduca en 1 hora.</p>
+  <p style="margin:0 0 24px">
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+       style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 18px;border-radius:6px;font-weight:600">Entrar</a>
+  </p>
+  <p style="font-size:13px;color:#666;margin:0">Si no lo has pedido tú, ignora este email.</p>
+</div>
