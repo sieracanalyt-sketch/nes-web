@@ -1,5 +1,6 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import { createClient } from '@/shared/supabase/server';
 
 export type Member = {
@@ -11,11 +12,22 @@ export type Member = {
   onboarded_at: string | null;
 };
 
-/** Signed-in user id, or null. Always read from the server session, never from the client. */
-export async function getUserId(): Promise<string | null> {
+export type SessionUser = { id: string; email: string };
+
+/**
+ * Signed-in user (id + verified email), or null. Always read from the server session, never from the client.
+ * Memoized per request: layouts, pages and actions can all call it without extra round trips to Supabase Auth.
+ */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+  if (!data.user) return null;
+  return { id: data.user.id, email: (data.user.email ?? '').toLowerCase() };
+});
+
+/** Signed-in user id, or null. */
+export async function getUserId(): Promise<string | null> {
+  return (await getSessionUser())?.id ?? null;
 }
 
 export async function getMember(): Promise<Member | null> {
@@ -30,12 +42,12 @@ export async function getMember(): Promise<Member | null> {
   return (data as Member | null) ?? null;
 }
 
-/** For pages: sends anonymous users to /login and new users to /onboarding. */
+/** For pages: sends anonymous users to /login and anyone not onboarded yet to their signup steps. */
 export async function requireMemberPage(): Promise<Member> {
   const id = await getUserId();
   if (!id) redirect('/login');
   const member = await getMember();
-  if (!member || !member.onboarded_at) redirect('/onboarding');
+  if (!member || !member.onboarded_at) redirect('/inscripcion');
   return member;
 }
 

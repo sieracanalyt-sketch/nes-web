@@ -8,6 +8,7 @@ export type Nucleo = {
   call_weekday: number;
   call_time: string;
   meet_url: string | null;
+  whatsapp_url: string | null;
   week6_call: 'video_review' | 'tough_client' | 'live_client' | null;
 };
 
@@ -18,7 +19,7 @@ export async function getCohortContext(nucleoId: string): Promise<CohortContext 
   const supabase = await createClient();
   const { data } = await supabase
     .from('nucleos')
-    .select('id, name, call_weekday, call_time, meet_url, week6_call, cohorts(id, name, starts_on, weeks)')
+    .select('id, name, call_weekday, call_time, meet_url, whatsapp_url, week6_call, cohorts(id, name, starts_on, weeks)')
     .eq('id', nucleoId)
     .maybeSingle();
   if (!data) return null;

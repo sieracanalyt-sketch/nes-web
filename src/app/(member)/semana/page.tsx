@@ -18,7 +18,7 @@ export default async function SemanaPage() {
   if (week < 1) {
     return (
       <Card title={`${ctx.nucleo.name} · empieza el ${ctx.cohort.starts_on}`}>
-        <p className="text-sm text-ink-2">La temporada aún no ha empezado. En la llamada de arranque escribes tu primer objetivo aquí.</p>
+        <p className="text-sm text-ink-2">La cohorte aún no ha empezado. En la llamada de arranque escribes tu primer objetivo aquí.</p>
       </Card>
     );
   }

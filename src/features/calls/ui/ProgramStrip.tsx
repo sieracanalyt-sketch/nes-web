@@ -5,7 +5,7 @@ const KIND_LABEL = { kickoff: 'Arranque', big: 'Grande', normal: 'Normal', demo:
 
 export function ProgramStrip({ weeks, current }: { weeks: ProgramWeek[]; current: number }) {
   return (
-    <Card title="La temporada en 8 semanas" subtitle="Las semanas 2, 4 y 8 son iguales para todos. La 6 se elige para tu Núcleo según el formulario.">
+    <Card title="Tus 8 semanas" subtitle="Las semanas 2, 4 y 8 son iguales para todos. La 6 se elige para tu Núcleo según el formulario.">
       <ol className="flex snap-x gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-8">
         {weeks.map((w) => (
           <li key={w.week} className={`min-w-[140px] snap-start rounded-md border p-2.5 ${w.week === current ? 'border-white/40 bg-panel-2' : 'border-line'} ${w.week < current ? 'opacity-60' : ''}`}>
